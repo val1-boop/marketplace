@@ -27,3 +27,9 @@ def test_detect_extension_uses_the_first_bytes_not_the_name():
     assert detect_extension(b"RIFF\x00\x00\x00\x00WEBPxx") == "webp"
     for fake in (b"MZ\x90\x00", b"<svg onload=alert(1)>", b"GIF89a", b""):
         assert detect_extension(fake) is None
+        
+        
+
+@pytest.mark.parametrize("key", ["../etc/passwd", "..%2f..%2fapp.py", "x.png", "a" * 32 + ".exe", "A" * 32 + ".png"])
+def test_media_route_rejects_bad_keys(client, key):
+    assert client.get(f"/items/media/{key}").status_code == 404

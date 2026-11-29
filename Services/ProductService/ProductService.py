@@ -6,12 +6,12 @@ SOLO ADMIN: bloquear y desbloquear.
 
 Cada ruta revisa permisos en el servidor; ocultar un botón no protege nada.
 """
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
 from Core.Catalog import SORTS
 from Core.Extensions import limiter
-from Core.ServiceRegistry import product_service, review_service
+from Core.ServiceRegistry import image_storage, product_service, review_service
 from Interfaces.ApiErrors import ApiUnavailableError
 from Interfaces.ProductServiceInterface.ProductDTO import CatalogQueryDTO
 from Interfaces.ProductServiceInterface.ProductErrors import (
@@ -153,6 +153,16 @@ def edit(product_id):
             flash("Cambios guardados.", "success")
             return redirect(url_for("items.detail", product_id=product_id))
     return render_template("ProductViews/HTML/ProductForm.html", form=form, product=product)
+
+
+@bp.route("/media/<key>")
+def media(key):
+    """Foto de un producto. La clave se valida con una expresión regular antes de tocar el disco."""
+    path = image_storage().path_of(key)
+    if path is None:
+        abort(404)
+    mimetype = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[key.rsplit(".", 1)[1]]
+    return send_file(path, mimetype=mimetype, max_age=3600)
 
 
 @bp.route("/<product_id>/delete", methods=["POST"])
