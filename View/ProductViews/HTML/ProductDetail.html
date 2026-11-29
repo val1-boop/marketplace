@@ -19,10 +19,29 @@
 </nav>
 
 <article class="product {{ category_class(product.category) }}">
-  <div class="product-media">
+  <div class="product-media{% if product.images %} has-photos{% endif %}">
+    {% if product.images %}
+    <div class="carousel" id="carousel" tabindex="0" role="group" aria-label="Fotos del producto">
+      {% for key in product.images %}
+        <img class="carousel-slide{% if loop.first %} is-active{% endif %}" src="{{ url_for('items.media', key=key) }}"
+             alt="{{ product.name }}, foto {{ loop.index }} de {{ product.images|length }}"
+             {% if not loop.first %}loading="lazy"{% endif %}>
+      {% endfor %}
+      {% if product.images|length > 1 %}
+        <button type="button" class="carousel-btn carousel-prev" data-carousel="-1">{{ icon("chevron") }}<span class="visually-hidden">Foto anterior</span></button>
+        <button type="button" class="carousel-btn carousel-next" data-carousel="1">{{ icon("chevron") }}<span class="visually-hidden">Foto siguiente</span></button>
+        <div class="carousel-dots">
+          {% for key in product.images %}
+            <button type="button" class="carousel-dot{% if loop.first %} is-active{% endif %}" data-slide="{{ loop.index0 }}"><span class="visually-hidden">Ir a la foto {{ loop.index }}</span></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    {% else %}
     {{ icon(category_icon(product.category)) }}
-    <span class="pill">{{ category_label(product.category) }}</span>
     <span class="ini" aria-hidden="true">{{ product.name|initials }}</span>
+    {% endif %}
+    <span class="pill">{{ category_label(product.category) }}</span>
     {% if product.status == 'ACTIVE' %}{{ fav_button(product, detail_url) }}{% endif %}
   </div>
 

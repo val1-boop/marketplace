@@ -119,3 +119,19 @@
 .photo-grid { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
 .photo-item { display: grid; gap: 6px; justify-items: center; font-size: .85rem; }
 .photo-item img { object-fit: cover; border-radius: var(--radius-s); border: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ carrusel de fotos */
+.product-media.has-photos { background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.carousel { position: absolute; inset: 0; }
+.carousel:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.carousel-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .25s; }
+.carousel-slide.is-active { opacity: 1; }
+.carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0;
+                background: rgba(255, 255, 255, .92); box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center; }
+.carousel-prev { left: 12px; }
+.carousel-next { right: 12px; }
+.carousel-prev .icon { transform: rotate(90deg); }
+.carousel-next .icon { transform: rotate(-90deg); }
+.carousel-dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+.carousel-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; padding: 0; cursor: pointer; }
+.carousel-dot.is-active { background: var(--ink); }
