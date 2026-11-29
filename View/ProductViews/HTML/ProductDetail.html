@@ -157,4 +157,5 @@
   </div>
 </section>
 {% endif %}
+{% if product.images|length > 1 %}<script src="{{ asset_url('ProductViews', 'JS', 'Carousel.js') }}"></script>{% endif %}
 {% endblock %}
