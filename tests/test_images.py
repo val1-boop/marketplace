@@ -16,3 +16,14 @@ def test_local_storage_uses_random_names_and_rejects_bad_keys(app):
         assert storage.path_of(key) is None
         with pytest.raises(ValueError):
             storage.save(b"x", "svg")
+            
+
+
+def test_detect_extension_uses_the_first_bytes_not_the_name():
+    from View.ProductViews.Utils.ImageUpload import detect_extension
+
+    assert detect_extension(b"\xff\xd8\xff\xe0abc") == "jpg"
+    assert detect_extension(PNG[:16]) == "png"
+    assert detect_extension(b"RIFF\x00\x00\x00\x00WEBPxx") == "webp"
+    for fake in (b"MZ\x90\x00", b"<svg onload=alert(1)>", b"GIF89a", b""):
+        assert detect_extension(fake) is None
