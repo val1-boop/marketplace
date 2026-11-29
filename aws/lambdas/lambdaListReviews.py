@@ -272,7 +272,7 @@ def validate_product(data, allowed_extra=()):
     else:
         seller_sku = None
         errors.append("seller_sku admite de 2 a 40 caracteres: letras, números, espacio y . - _")
-        images = data.get("images", [])
+    images = data.get("images", [])
     if images is None:
         images = []
     if (not isinstance(images, list) or len(images) > MAX_IMAGES or len(set(map(str, images))) != len(images)

@@ -268,7 +268,7 @@ def validate_product(data, allowed_extra=()):
     else:
         seller_sku = None
         errors.append("seller_sku admite de 2 a 40 caracteres: letras, números, espacio y . - _")
-        images = data.get("images", [])
+    images = data.get("images", [])
     if images is None:
         images = []
     if (not isinstance(images, list) or len(images) > MAX_IMAGES or len(set(map(str, images))) != len(images)
@@ -505,12 +505,12 @@ def _update(product_id, item, role, seller_id, data):
     product = validate_product(data, allowed_extra=("action", "expected_version"))
     values = {
         ":n": product["name"], ":sn": product["search_name"], ":d": product["description"],
-        ":c": product["category"], ":sku": product["seller_sku"],
+        ":c": product["category"], ":sku": product["seller_sku"], ":img": product["images"],
         ":p": product["price"], ":s": product["stock"], ":cd": product["condition"],
         ":u": now_iso(), ":one": 1, ":sid": seller_id, ":v": expected,
     }
     expression = ("SET #n = :n, search_name = :sn, description = :d, category = :c, price = :p, stock = :s, "
-                  "#cond = :cd, seller_sku = :sku, updated_at = :u, #ver = #ver + :one")
+                  "#cond = :cd, seller_sku = :sku, images = :img, updated_at = :u, #ver = #ver + :one")
     if item.get("status") == "ACTIVE":
         expression += ", listed_category = :c"
     try:
