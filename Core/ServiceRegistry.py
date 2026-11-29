@@ -11,6 +11,7 @@ from Implementation.AuthServiceImplementation.AuthServiceImplementation import A
 from Implementation.CartServiceImplementation.CartServiceImplementation import CartServiceImplementation
 from Implementation.FavoriteServiceImplementation.FavoriteServiceImplementation import FavoriteServiceImplementation
 from Implementation.MainServiceImplementation.MainServiceImplementation import MainServiceImplementation
+from Implementation.MediaServiceImplementation.LocalImageStorage import LocalImageStorage
 from Implementation.OrderServiceImplementation.OrderServiceImplementation import OrderServiceImplementation
 from Implementation.ProductServiceImplementation.ProductServiceImplementation import ProductServiceImplementation
 from Implementation.ReviewServiceImplementation.ReviewServiceImplementation import ReviewServiceImplementation
@@ -31,6 +32,7 @@ def build_services():
         "favorite": FavoriteServiceImplementation(),
         "order": OrderServiceImplementation(addresses, products),
         "review": ReviewServiceImplementation(products),
+        "image": LocalImageStorage(),
     }
 
 
@@ -86,3 +88,8 @@ def order_service():
 def review_service():
     """IReviewService"""
     return _service("review")
+
+
+def image_storage():
+    """IImageStorage"""
+    return _service("image")
