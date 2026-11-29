@@ -154,11 +154,12 @@ class ProductInputDTO:
     condition: str
     description: str = ""
     seller_sku: str = ""
+    images: list = field(default_factory=list)
 
     def as_dict(self):
         return {"name": self.name, "category": self.category, "price": self.price,
                 "stock": self.stock, "condition": self.condition, "description": self.description,
-                "seller_sku": self.seller_sku}
+                "seller_sku": self.seller_sku, "images": list(self.images)}
 
 
 @dataclass
