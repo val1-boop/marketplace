@@ -1,6 +1,7 @@
 """Seguridad transversal: hash de contraseñas, política, normalización, roles,
 redirecciones seguras y bitácora. Todo el proyecto importa desde aquí."""
-from Security.SecurityUtils import (  # noqa: F401
+from Security.SecurityUtils import (
+    IMAGE_KEY_RE,# noqa: F401
     PRODUCT_ID_RE,
     SELLER_ID_RE,
     check_password_policy,

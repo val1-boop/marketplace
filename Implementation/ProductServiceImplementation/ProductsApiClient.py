@@ -88,4 +88,5 @@ class ProductsAPI(ApiGatewayClient):
             payload["description"] = data["description"]
         if data.get("seller_sku"):
             payload["seller_sku"] = data["seller_sku"]
+            payload["images"] = list(data.get("images") or [])
         return payload

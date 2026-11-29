@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from Interfaces.ProductServiceInterface.ProductErrors import ProductsAPIError
-from Security import PRODUCT_ID_RE
+from Security import IMAGE_KEY_RE, PRODUCT_ID_RE
 
 LOW_STOCK = 5
 
@@ -75,6 +75,7 @@ class ProductDTO:
     rating_count: int = 0
     rating_dist: dict = field(default_factory=dict)
     sales_count: int = 0
+    images: list = field(default_factory=list)  # nombres de archivo de las fotos.
 
     @property
     def stars(self):
@@ -129,6 +130,7 @@ class ProductDTO:
                 rating_count=max(0, int(data.get("rating_count") or 0)),
                 rating_dist=_dist(data.get("rating_dist")),
                 sales_count=max(0, int(data.get("sales_count") or 0)),
+                images=[k for k in (data.get("images") or []) if isinstance(k, str) and IMAGE_KEY_RE.match(k)][:5],
             )
         except (KeyError, TypeError, ValueError, InvalidOperation) as error:
             raise ProductsAPIError("Producto con formato inesperado") from error
