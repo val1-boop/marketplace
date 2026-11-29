@@ -44,7 +44,11 @@ ORDER_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}\Z")
 DISPLAY_NAME_RE = re.compile(r"^[^\W\d_]+(?:[ '.\-][^\W\d_]+)*\.?\Z")
 CATEGORIES = {"monitors", "computers", "storage", "networking", "computer-accessories", "audio", "office"}
 CONDITIONS = {"NEW", "USED", "REFURBISHED"}
-PRODUCT_FIELDS = {"name", "description", "category", "price", "stock", "condition", "seller_sku"}
+PRODUCT_FIELDS = {"name", "description", "category", "price", "stock", "condition", "seller_sku", "images"}
+
+# Fotos del producto: hasta 5 nombres de archivo generados por Flask (32 hex + extensión).
+IMAGE_KEY_RE = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp)\Z")
+MAX_IMAGES = 5
 # SKU público que escribe el vendedor (opcional): letras, números y . - _ (y espacios), 2 a 40.
 SKU_RE = re.compile(r"^[A-Z0-9][A-Z0-9 ._-]{1,39}\Z")
 MX_STATES = {
@@ -267,6 +271,12 @@ def validate_product(data, allowed_extra=()):
     else:
         seller_sku = None
         errors.append("seller_sku admite de 2 a 40 caracteres: letras, números, espacio y . - _")
+        images = data.get("images", [])
+    if images is None:
+        images = []
+    if (not isinstance(images, list) or len(images) > MAX_IMAGES or len(set(map(str, images))) != len(images)
+            or not all(isinstance(key, str) and IMAGE_KEY_RE.match(key) for key in images)):
+        errors.append(f"images admite hasta {MAX_IMAGES} nombres de foto válidos y sin repetir")
     if errors:
         raise ApiError(400, "Datos inválidos", errors)
     return {
@@ -278,6 +288,7 @@ def validate_product(data, allowed_extra=()):
         "price": price,
         "stock": stock,
         "seller_sku": seller_sku,
+            "images": images,
     }
 
 
@@ -299,6 +310,7 @@ def public(item):
         "stock": int(item.get("stock", 0)),
         "seller_id": item.get("seller_id", ""),
         "seller_sku": item.get("seller_sku", ""),
+        "images": [k for k in (item.get("images") or []) if isinstance(k, str) and IMAGE_KEY_RE.match(k)],
         "condition": item.get("condition", "NEW"),
         "status": item.get("status", "ACTIVE"),
         "blocked_reason": item.get("blocked_reason"),
