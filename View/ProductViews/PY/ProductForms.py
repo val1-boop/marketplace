@@ -2,7 +2,8 @@
 from decimal import Decimal
 
 from flask_wtf import FlaskForm
-from wtforms import DecimalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
+from wtforms import (DecimalField, HiddenField, IntegerField, MultipleFileField, SelectField, StringField,
+                     TextAreaField)
 from wtforms.validators import DataRequired, InputRequired, Length, NumberRange, Optional, Regexp, StopValidation
 
 from Core.Catalog import (
@@ -78,15 +79,18 @@ class ProductForm(FlaskForm):
         render_kw={"type": "number", "step": "1"},
     )
     condition = SelectField("Condición", choices=CONDITION_CHOICES, default="NEW")
+    images = MultipleFileField("Fotos del producto (opcional)",
+                               render_kw={"accept": "image/jpeg,image/png,image/webp"})
     # Versión leída al abrir el formulario (bloqueo optimista).
     version = HiddenField(validators=[Optional(), Regexp(r"^\d{1,9}$")])
 
-    def to_dto(self):
-        """Copia SOLO los campos editables (el seller_id lo pone el servidor)."""
+    def to_dto(self, images=()):
+        """Copia SOLO los campos editables (el seller_id lo pone el servidor).
+        `images` son los nombres de archivo ya guardados por el servidor, no los del navegador."""
         return ProductInputDTO(name=self.name.data, category=self.category.data, price=self.price.data,
                                stock=self.stock.data, condition=self.condition.data,
                                description=self.description.data or "",
-                               seller_sku=self.seller_sku.data or "")
+                               seller_sku=self.seller_sku.data or "", images=list(images))
 
 
 class MyProductsSearchForm(SearchFormBase):
