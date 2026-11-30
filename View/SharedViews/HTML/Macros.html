@@ -137,8 +137,9 @@
 {% macro product_tile(p, seller_name=None, show_actions=True) %}
 {% set next_url = request.full_path if request.query_string else request.path %}
 <article class="tile {{ category_class(p.category) }}">
-  <div class="tile-media">
+  <div class="tile-media{% if p.images %} has-photo{% endif %}">
     <a class="tile-link" href="{{ url_for('items.detail', product_id=p.product_id) }}" tabindex="-1" aria-hidden="true"></a>
+    {% if p.images %}<img class="tile-photo" src="{{ url_for('items.media', key=p.images[0]) }}" alt="" loading="lazy">{% endif %}
     {{ icon(category_icon(p.category)) }}
     <span class="pill">{{ category_label(p.category) }}</span>
     {% if p.stock_state != 'in_stock' %}<span class="pill pill-stock badge-{{ p.stock_state }}">{{ p.stock_label }}</span>{% endif %}

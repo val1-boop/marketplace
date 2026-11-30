@@ -6,12 +6,12 @@ SOLO ADMIN: bloquear y desbloquear.
 
 Cada ruta revisa permisos en el servidor; ocultar un botón no protege nada.
 """
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
 from Core.Catalog import SORTS
 from Core.Extensions import limiter
-from Core.ServiceRegistry import product_service, review_service
+from Core.ServiceRegistry import image_storage, product_service, review_service
 from Interfaces.ApiErrors import ApiUnavailableError
 from Interfaces.ProductServiceInterface.ProductDTO import CatalogQueryDTO
 from Interfaces.ProductServiceInterface.ProductErrors import (
@@ -24,6 +24,7 @@ from Security import role_required, security_log
 from View.CartViews.PY.CartForms import AddToCartForm
 from View.ProductViews.PY.ProductForms import MyProductsSearchForm, ProductForm, ProductSearchForm, ReasonForm
 from View.ProductViews.Utils.CatalogFilters import active_chips, make_filter_url
+from View.ProductViews.Utils.ImageUpload import ImageRejected, read_images
 from View.SharedViews.PY.SharedForms import ConfirmForm
 from View.ReviewViews.PY.ReviewForms import ReviewForm
 from View.SharedViews.Utils.Pagination import ListPagination, get_page
@@ -114,13 +115,21 @@ def create():
     form = ProductForm()
     if form.validate_on_submit():
         try:
-            # El seller_id sale de la sesión; el product_id lo genera la Lambda.
-            product = product_service().create_product(current_user.seller_id, form.to_dto())
-        except ProductValidationError as error:
-            _show_api_validation(error)
+            new_images = read_images(form.images.data)
+        except ImageRejected as error:
+            form.images.errors = [str(error)]
         else:
-            flash("Producto publicado.", "success")
-            return redirect(url_for("items.detail", product_id=product.product_id))
+            keys = [image_storage().save(data, extension) for data, extension in new_images]
+            try:
+                # El seller_id sale de la sesión; el product_id lo genera la Lambda.
+                product = product_service().create_product(current_user.seller_id, form.to_dto(keys))
+            except ProductValidationError as error:
+                for key in keys:
+                    image_storage().delete(key)
+                _show_api_validation(error)
+            else:
+                flash("Producto publicado.", "success")
+                return redirect(url_for("items.detail", product_id=product.product_id))
     return render_template("ProductViews/HTML/ProductForm.html", form=form, product=None)
 
 
@@ -135,10 +144,20 @@ def edit(product_id):
         abort(403)
     form = ProductForm(obj=product)
     if form.validate_on_submit():
+        removed = set(request.form.getlist("remove_images"))
+        kept = [key for key in product.images if key not in removed]
+        try:
+            new_images = read_images(form.images.data, already=len(kept))
+        except ImageRejected as error:
+            form.images.errors = [str(error)]
+            return render_template("ProductViews/HTML/ProductForm.html", form=form, product=product)
+        keys = [image_storage().save(data, extension) for data, extension in new_images]
         try:
             product_service().update_product(
-                product_id, current_user.seller_id, form.to_dto(), form.version.data or 0
+                product_id, current_user.seller_id, form.to_dto(kept + keys), form.version.data or 0
             )
+            for key in set(product.images) - set(kept):
+                image_storage().delete(key)
         except ProductConflict:
             flash("El producto cambió mientras lo editabas. Revisa los datos y vuelve a guardar.", "warning")
             return redirect(url_for("items.edit", product_id=product_id))
@@ -153,6 +172,16 @@ def edit(product_id):
             flash("Cambios guardados.", "success")
             return redirect(url_for("items.detail", product_id=product_id))
     return render_template("ProductViews/HTML/ProductForm.html", form=form, product=product)
+
+
+@bp.route("/media/<key>")
+def media(key):
+    """Foto de un producto. La clave se valida con una expresión regular antes de tocar el disco."""
+    path = image_storage().path_of(key)
+    if path is None:
+        abort(404)
+    mimetype = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[key.rsplit(".", 1)[1]]
+    return send_file(path, mimetype=mimetype, max_age=3600)
 
 
 @bp.route("/<product_id>/delete", methods=["POST"])

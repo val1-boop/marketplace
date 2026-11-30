@@ -4,8 +4,8 @@
 {% block title %}{{ "Editar producto" if product else "Publicar producto" }}{% endblock %}
 {% block content %}
 <nav aria-label="Ruta"><ol class="crumbs"><li><a href="{{ url_for('main.index') }}">Inicio</a></li><li><a href="{{ url_for('items.mine') }}">Mis productos</a></li><li aria-current="page">{{ "Editar" if product else "Publicar" }}</li></ol></nav>
-<form class="formcard formcard-wide" method="post" action="{{ url_for('items.edit', product_id=product.product_id) if product else url_for('items.create') }}">
-  <h1>{{ "Editar producto" if product else "Publicar producto" }}</h1>
+<form class="formcard formcard-wide" method="post" enctype="multipart/form-data" action="..."></form>
+<h1>{{ "Editar producto" if product else "Publicar producto" }}</h1>
   <p class="muted">
     {% if product %}Edita los datos de tu producto. El SKU es tu código y puedes cambiarlo.
     {% else %}Tu código de vendedor se toma de tu cuenta. El SKU es opcional y lo defines tú.{% endif %}
@@ -20,6 +20,18 @@
       {{ render_field(form.category, hint="Así te encuentran en los filtros.") }}
       {{ render_field(form.condition, hint="Estado físico del artículo.") }}
     </div>
+  </fieldset>
+    <fieldset>
+    <legend>Fotos</legend>
+    {% if product and product.images %}
+      <div class="photo-grid">
+        {% for key in product.images %}
+          <label class="photo-item"><img src="{{ url_for('items.media', key=key) }}" alt="Foto actual del producto" width="96" height="96">
+            <span><input type="checkbox" name="remove_images" value="{{ key }}"> Quitar</span></label>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {{ render_field(form.images, hint="Hasta 5 fotos JPG, PNG o WebP, de máximo 2 MB cada una.") }}
   </fieldset>
   <fieldset>
     <legend>Precio y existencias</legend>

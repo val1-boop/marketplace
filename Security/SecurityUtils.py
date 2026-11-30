@@ -152,6 +152,8 @@ def new_ulid():
 
 PRODUCT_ID_RE = re.compile(r"^PROD-[0-9]{3,8}\Z")
 SELLER_ID_RE = re.compile(r"^SEL-[0-9]{3,8}\Z")
+# Nombre de archivo de una foto de producto: 32 caracteres hexadecimales + extensión permitida.
+IMAGE_KEY_RE = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp)\Z")
 
 
 # ------------------------------------------------------------------ bitácora

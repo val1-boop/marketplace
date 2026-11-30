@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import logging
 import os
+import re
 import time
 from pathlib import Path
 
@@ -28,6 +29,8 @@ from Security import security_log
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 VIEW_ROOT = PROJECT_ROOT / "View"
+# Publicar y editar productos reciben fotos; solo esas dos rutas admiten un cuerpo grande.
+PRODUCT_FORM_PATH = re.compile(r"/items/(new|PROD-[0-9]{3,8}/edit)")
 UNTRACKED_ENDPOINTS = {"assets"}  # archivos CSS/JS/fuentes: sin hooks de sesión
 
 CSP = {
@@ -94,6 +97,7 @@ def create_app(config_name=None):
 
     _configure_logging(app)
 
+    _allow_photo_uploads(app)  # debe registrarse ANTES de csrf.init_app: CSRFProtect lee el cuerpo primero
     db.init_app(app)
     migrate.init_app(app, db)
     csrf.init_app(app)
@@ -192,6 +196,15 @@ def _validate_config(app):
             raise RuntimeError("Define ALLOWED_HOSTS en producción (protección de cabecera Host).")
         if not app.config["SESSION_COOKIE_SECURE"]:
             raise RuntimeError("SESSION_COOKIE_SECURE debe ser True en producción.")
+
+
+def _allow_photo_uploads(app):
+    from View.ProductViews.Utils.ImageUpload import REQUEST_LIMIT
+
+    @app.before_request
+    def raise_limit_for_product_forms():
+        if request.method == "POST" and PRODUCT_FORM_PATH.fullmatch(request.path):
+            request.max_content_length = REQUEST_LIMIT
 
 
 def _configure_logging(app):
