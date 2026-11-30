@@ -90,4 +90,3 @@ class ProductsAPI(ApiGatewayClient):
             payload["seller_sku"] = data["seller_sku"]
         payload["images"] = list(data.get("images") or [])
         return payload
-    
