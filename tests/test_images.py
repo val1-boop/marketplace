@@ -111,16 +111,14 @@ def test_detail_shows_the_photo_carousel(client, table):
 def test_detail_without_photos_keeps_the_icon_and_has_no_carousel(client):
     detail = client.get("/items/PROD-001").get_data(as_text=True)
     assert 'id="carousel"' not in detail
-    
-    
+
 
 def test_carousel_script_loads_only_with_several_photos(client, table):
     table.items["PROD-001"]["images"] = ["a" * 32 + ".png", "b" * 32 + ".jpg"]
     assert "Carousel.js" in client.get("/items/PROD-001").get_data(as_text=True)
     table.items["PROD-001"]["images"] = ["a" * 32 + ".png"]
     assert "Carousel.js" not in client.get("/items/PROD-001").get_data(as_text=True)
-    
-    
+
 
 def test_cards_show_the_first_photo(client, table):
     table.items["PROD-001"]["images"] = ["a" * 32 + ".png", "b" * 32 + ".jpg"]
