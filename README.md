@@ -13,6 +13,9 @@ construido con la **seguridad como prioridad** (seguridad > funcionalidad > legi
   Confirmado → En preparación → Enviado → Entregado (o Cancelado).
 - **Pago simulado:** el botón Pagar pide confirmación y registra el pago (sin tarjeta ni datos bancarios)
   dentro de la misma transacción que crea el pedido y descuenta el stock.
+- **Fotos de productos:** hasta 5 fotos (JPG, PNG o WebP, 2 MB cada una) al publicar o editar; la ficha las muestra
+  en un carrusel y las tarjetas muestran la primera. Se guardan con nombres aleatorios en la carpeta local
+  `instance/uploads` (no en AWS) y se validan por su contenido, no por su nombre.
 - **Tienda del vendedor:** cada vendedor pone nombre y descripción a su tienda; los compradores ven
   "Vendido por <tienda>".
 - **Procedimientos almacenados (RDS MySQL):** `sp_guardar_tienda` guarda la tienda del vendedor de forma atómica y
