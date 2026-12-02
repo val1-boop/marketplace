@@ -2,7 +2,9 @@
 from Core.Extensions import db
 from Models import AdminAction, User
 
-from .conftest import IDS, login, post_form
+from .conftest import IDS, login, post_form, random_password
+
+NEW_PASSWORD = random_password()
 
 NEW_USER = {"first_name": "Valeria", "last_name": "Lagunas", "email": "valeria@marketplace.mx",
             "role": "user", "password": "Clave-Segura-Nueva-2026!", "confirm": "Clave-Segura-Nueva-2026!"}
@@ -94,10 +96,10 @@ def test_cannot_promote_user_with_products_to_admin(as_admin, app):
 def test_admin_resets_password_with_policy(as_admin, app):
     weak = _edit_data(new_password="corta", confirm="corta")
     assert post_form(as_admin, f"/users/{IDS['alice']}/edit", weak).status_code == 200
-    strong = _edit_data(new_password="Nueva-Clave-Segura-2026!", confirm="Nueva-Clave-Segura-2026!")
+    strong = _edit_data(new_password=NEW_PASSWORD, confirm=NEW_PASSWORD)
     assert post_form(as_admin, f"/users/{IDS['alice']}/edit", strong).status_code == 302
     fresh = app.test_client()
-    assert login(fresh, email="alice@marketplace.mx", password="Nueva-Clave-Segura-2026!").status_code == 302
+    assert login(fresh, email="alice@marketplace.mx", password=NEW_PASSWORD).status_code == 302
 
 
 def test_admin_deletes_user(as_admin, app, table):

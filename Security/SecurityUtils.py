@@ -111,7 +111,9 @@ def is_safe_redirect(target):
     """Solo permite rutas relativas del propio sitio (anti open redirect)."""
     if not target or not isinstance(target, str) or len(target) > 512:
         return False
-    if any(ord(c) < 32 or c == "\\" for c in target):
+    # Sin barras invertidas, espacios ni caracteres de control o de formato (tabulador, DEL, bidi, ancho cero):
+    # los navegadores los quitan o reinterpretan, y una barra, un tabulador y otra barra se volverian "//".
+    if any(c == "\\" or c.isspace() or unicodedata.category(c).startswith("C") for c in target):
         return False
     if not target.startswith("/") or target.startswith("//"):
         return False

@@ -2,7 +2,12 @@
 from Core.Extensions import db
 from Models import AuthEvent, LoginAttempt, User
 
-from .conftest import BASE_URL, EMAILS, IDS, PASSWORDS, get_csrf, login, post_form
+from .conftest import BASE_URL, EMAILS, IDS, PASSWORDS, get_csrf, login, post_form, random_password
+
+# Contraseñas de estas pruebas: aleatorias en cada ejecución (nada escrito en el código).
+WRONG_PASSWORD = random_password()
+REGISTER_PASSWORD = random_password()
+CHANGED_PASSWORD = random_password()
 
 GENERIC = "Credenciales inválidas."
 
@@ -16,8 +21,8 @@ def test_login_success_redirects_to_dashboard(client):
 
 
 def test_login_wrong_password_and_unknown_email_get_same_message(client):
-    r1 = login(client, "alice", password="incorrecta-123A!")
-    r2 = login(client, email="nadie@marketplace.mx", password="incorrecta-123A!")
+    r1 = login(client, "alice", password=WRONG_PASSWORD)
+    r2 = login(client, email="nadie@marketplace.mx", password=WRONG_PASSWORD)
     assert r1.status_code == r2.status_code == 200
     assert GENERIC in r1.get_data(as_text=True)
     assert GENERIC in r2.get_data(as_text=True)
@@ -75,7 +80,7 @@ def test_logout_invalidates_old_cookie_server_side(as_alice, app):
 
 def test_lockout_after_repeated_failures(client, app):
     for _ in range(app.config["LOGIN_MAX_FAILURES"]):
-        login(client, "alice", password="incorrecta-123A!")
+        login(client, "alice", password=WRONG_PASSWORD)
     response = login(client, "alice")  # contraseña correcta, pero la cuenta está bloqueada
     assert response.status_code == 200
     assert GENERIC in response.get_data(as_text=True)
@@ -147,7 +152,7 @@ def test_cross_site_referer_is_rejected(client):
 def _register(client, **overrides):
     data = {
         "first_name": "José", "last_name": "Ñúñez Pérez", "email": "jose@correo.mx",
-        "password": "Clave-Nueva-2026!", "confirm": "Clave-Nueva-2026!", "accept_terms": "y",
+        "password": REGISTER_PASSWORD, "confirm": REGISTER_PASSWORD, "accept_terms": "y",
     }
     data.update(overrides)
     return post_form(client, "/auth/register", data)
@@ -161,8 +166,8 @@ def test_register_creates_regular_user_with_unicode_name(client, app):
         assert user.role == "user"
         assert user.seller_id and user.seller_id.startswith("SEL-")
         assert user.password_hash.startswith("$argon2id$")
-        assert "Clave-Nueva-2026!" not in user.password_hash
-    assert login(client, email="jose@correo.mx", password="Clave-Nueva-2026!").status_code == 302
+        assert REGISTER_PASSWORD not in user.password_hash
+    assert login(client, email="jose@correo.mx", password=REGISTER_PASSWORD).status_code == 302
 
 
 def test_register_ignores_mass_assignment_fields(client, app):
@@ -219,22 +224,22 @@ def test_change_password_logs_out_everywhere(as_alice, app):
     old_cookie = as_alice.get_cookie(cookie_name).value
     response = post_form(as_alice, "/auth/password", {
         "current_password": PASSWORDS["alice"],
-        "new_password": "Otra-Clave-Segura-2026?",
-        "confirm": "Otra-Clave-Segura-2026?",
+        "new_password": CHANGED_PASSWORD,
+        "confirm": CHANGED_PASSWORD,
     })
     assert response.status_code == 302
     as_alice.set_cookie(cookie_name, old_cookie)
     assert as_alice.get("/dashboard").status_code == 302
     fresh = app.test_client()
     assert login(fresh, "alice").status_code == 200  # la contraseña anterior ya no sirve
-    assert login(fresh, email=EMAILS["alice"], password="Otra-Clave-Segura-2026?").status_code == 302
+    assert login(fresh, email=EMAILS["alice"], password=CHANGED_PASSWORD).status_code == 302
 
 
 def test_change_password_requires_current_password(as_alice):
     response = post_form(as_alice, "/auth/password", {
-        "current_password": "incorrecta-123A!",
-        "new_password": "Otra-Clave-Segura-2026?",
-        "confirm": "Otra-Clave-Segura-2026?",
+        "current_password": WRONG_PASSWORD,
+        "new_password": CHANGED_PASSWORD,
+        "confirm": CHANGED_PASSWORD,
     })
     assert response.status_code == 200
     assert "no es correcta" in response.get_data(as_text=True)
