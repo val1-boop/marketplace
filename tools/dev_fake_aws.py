@@ -97,7 +97,9 @@ def main():
     for key, (email, _first, _last) in ACCOUNTS.items():
         print(f"  {key:<10} {email:<28} {passwords[key]}")
     print("Para detener el servidor: Ctrl+C\n")
-    app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)
+    from Core.DevServer import run_local
+
+    run_local(app, port)
 
 
 if __name__ == "__main__":

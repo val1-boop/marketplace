@@ -9,6 +9,7 @@
   aws/lambdas/ contra una tabla DynamoDB simulada (fixture `table`).
 """
 import re
+import secrets
 
 import pytest
 from flask.testing import FlaskClient
@@ -22,11 +23,14 @@ from Implementation.ProductServiceImplementation.ProductsApiClient import Produc
 from .aws_fakes import FakeApiGateway, FakeTable, seed_item
 
 BASE_URL = "https://localhost"
-PASSWORDS = {
-    "admin": "Admin-Clave-Segura-2026!",
-    "alice": "Alice-Clave-Segura-2026!",
-    "bob": "Bob-Clave-Segura-2026!x",
-}
+
+
+def random_password():
+    """Contraseña aleatoria que cumple la política. Se genera en cada ejecución: no hay claves escritas en el código."""
+    return "Aa1!" + secrets.token_urlsafe(14)
+
+
+PASSWORDS = {key: random_password() for key in ("admin", "alice", "bob")}
 EMAILS = {
     "admin": "admin@marketplace.mx",
     "alice": "alice@marketplace.mx",

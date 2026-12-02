@@ -12,10 +12,10 @@ from Core.Extensions import db
 from Models import Address, User, utcnow
 from Security import hash_password, normalize_email
 
-from .conftest import IDS, get_csrf, login
+from .conftest import IDS, get_csrf, login, random_password
 
 CAROL_ID = "00000000-0000-4000-8000-000000000004"
-CAROL_PASSWORD = "Carol-Clave-Segura-2026!"
+CAROL_PASSWORD = random_password()
 ADDRESS_FORM = {"label": "Casa", "recipient_name": "Bob Prueba", "phone": "5512345678",
                 "line1": "Av. Reforma 100", "line2": "Depto 4", "city": "Cuauhtémoc",
                 "state": "Ciudad de México", "postal_code": "06600"}
